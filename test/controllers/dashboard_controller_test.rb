@@ -25,8 +25,12 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select "h1", /Welcome, Email User/
-    assert_select "button", "Sign out"
+    assert_select "h1", "คำสัมผัส"
+    assert_select ".sidebar-nav a[aria-current=page]", "สร้างคำสัมผัส"
+    assert_select ".sidebar-nav a", "ประวัติ"
+    assert_select ".account-cluster strong", "Email User"
+    assert_select "textarea[name=topic]"
+    assert_select "button", "ออกจากระบบ"
   end
 
   test "dashboard allows signed out access" do

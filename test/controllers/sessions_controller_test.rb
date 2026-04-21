@@ -38,7 +38,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "h1", /Welcome, New User/
+    assert_select "h1", "คำสัมผัส"
+    assert_select ".account-cluster strong", "New User"
   end
 
   test "repeat Google auth reuses user and updates profile" do
@@ -65,7 +66,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Updated User", user.name
     assert_equal "https://example.com/updated.png", user.avatar_url
     assert_operator user.last_signed_in_at, :>, old_sign_in_at
-    assert_select "h1", /Welcome, Updated User/
+    assert_select ".account-cluster strong", "Updated User"
   end
 
   test "Google auth links existing email account" do
@@ -83,7 +84,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     user.reload
     assert_equal User::GOOGLE_PROVIDER, user.provider
     assert_equal "linked-123", user.uid
-    assert_select "h1", /Welcome, Linked User/
+    assert_select ".account-cluster strong", "Linked User"
   end
 
   test "unverified Google email is rejected" do

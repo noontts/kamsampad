@@ -1,4 +1,4 @@
-<main class="auth-page">
+<div class="auth-page">
   <% if notice.present? %>
     <p class="flash flash-notice"><%= notice %></p>
   <% end %>
@@ -9,22 +9,157 @@
   <% end %>
 
   <% if signed_in? %>
-    <section class="dashboard">
-      <% if current_user.avatar_url.present? %>
-        <%= image_tag current_user.avatar_url, alt: "", class: "avatar", referrerpolicy: "no-referrer" %>
-      <% end %>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+          <%= image_tag "kamsampad_english_logo.svg", alt: "Kamsampad", class: "sidebar-logo" %>
+          <div>
+            <strong>คำสัมผัส</strong>
+            <span>Thai AI writing</span>
+          </div>
+        </div>
 
-      <div>
-        <h1>Welcome, <%= current_user.name.presence || current_user.email_address %></h1>
-        <p><%= current_user.email_address %></p>
-      </div>
+        <nav class="sidebar-nav">
+          <a href="#" aria-current="page">สร้างคำสัมผัส</a>
+          <a href="#">ประวัติ</a>
+          <a href="#">รายการโปรด</a>
+          <a href="#">แม่แบบ</a>
+          <a href="#">ตั้งค่า</a>
+        </nav>
 
-      <%= button_to "Sign out", session_path, method: :delete, class: "secondary-button" %>
-    </section>
+        <div class="sidebar-footer">
+          <span>เร็ว ๆ นี้</span>
+          <p>พื้นที่สำหรับเมนูเสริม เช่น โปรเจกต์ บันทึก และแพ็กเกจ</p>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div>
+            <p class="brand-kicker">Thai AI writing studio</p>
+            <div class="brand-lockup">
+              <%= image_tag "kamsampad_english_logo.svg", alt: "Kamsampad", class: "brand-logo" %>
+              <h1>คำสัมผัส</h1>
+            </div>
+            <p>สร้างแคปชั่น คำคม กลอนสั้น และท่อนเพลงที่ลื่นหูด้วยสัมผัสแบบไทย</p>
+          </div>
+
+          <div class="account-cluster">
+            <% if current_user.avatar_url.present? %>
+              <%= image_tag current_user.avatar_url, alt: "", class: "avatar", referrerpolicy: "no-referrer" %>
+            <% end %>
+            <div>
+              <strong><%= current_user.name.presence || "ผู้ใช้คำสัมผัส" %></strong>
+              <span><%= current_user.email_address %></span>
+            </div>
+            <%= button_to "ออกจากระบบ", session_path, method: :delete, class: "quiet-button" %>
+          </div>
+        </header>
+
+        <section class="generator-layout" aria-label="Kamsampad quote generator">
+          <form class="generator-panel" action="#" method="post">
+            <div>
+              <p class="section-kicker">เริ่มจากอารมณ์หรือหัวข้อ</p>
+              <h2>อยากเขียนถึงอะไรวันนี้?</h2>
+            </div>
+
+            <label class="field-group" for="topic">
+              <span>หัวข้อ</span>
+              <textarea id="topic" name="topic" rows="6" placeholder="เช่น อกหักวันจันทร์ เหนื่อยจากงาน อยากรักตัวเองให้มากขึ้น"></textarea>
+            </label>
+
+            <fieldset class="tone-field">
+              <legend>โทนภาษา</legend>
+              <div class="tone-options">
+                <label><input type="radio" name="tone" value="sad" checked> <span>เศร้า</span></label>
+                <label><input type="radio" name="tone" value="funny"> <span>ตลก</span></label>
+                <label><input type="radio" name="tone" value="healing"> <span>ฮีลใจ</span></label>
+                <label><input type="radio" name="tone" value="cool"> <span>คูล</span></label>
+                <label><input type="radio" name="tone" value="motivational"> <span>ให้กำลังใจ</span></label>
+                <label><input type="radio" name="tone" value="sarcastic"> <span>ประชด</span></label>
+              </div>
+            </fieldset>
+
+            <label class="field-group compact-field" for="result_count">
+              <span>จำนวนผลลัพธ์</span>
+              <select id="result_count" name="result_count">
+                <option value="3">3 ตัวเลือก</option>
+                <option value="4" selected>4 ตัวเลือก</option>
+                <option value="5">5 ตัวเลือก</option>
+              </select>
+            </label>
+
+            <div class="example-topics" aria-label="Example topics">
+              <span>ลองหัวข้อ:</span>
+              <button type="button">อกหัก</button>
+              <button type="button">วันจันทร์</button>
+              <button type="button">เหนื่อยจากงาน</button>
+              <button type="button">รักตัวเอง</button>
+              <button type="button">เหงา</button>
+              <button type="button">แรงบันดาลใจ</button>
+            </div>
+
+            <button type="submit" class="generate-button">สร้างคำสัมผัส</button>
+          </form>
+
+          <section class="results-panel" aria-label="Generated quote options">
+            <div class="results-header">
+              <div>
+                <p class="section-kicker">ตัวอย่างผลลัพธ์</p>
+                <h2>เลือกประโยคที่ใช่ แล้วแชร์ต่อได้ทันที</h2>
+              </div>
+              <button type="button" class="regenerate-button">สร้างใหม่</button>
+            </div>
+
+            <div class="result-list">
+              <article class="quote-card">
+                <div class="quote-meta">
+                  <span>เศร้า</span>
+                  <span>สัมผัสท้าย</span>
+                </div>
+                <p>รักที่เคยหวาน กลายเป็นวานที่ต้องลา<br>ใจยังถามหา ทั้งที่น้ำตาบอกให้พอ</p>
+                <div class="quote-actions">
+                  <button type="button" class="copy-quote-button">คัดลอก</button>
+                  <button type="button" class="share-quote-button">แชร์</button>
+                </div>
+              </article>
+
+              <article class="quote-card">
+                <div class="quote-meta">
+                  <span>ฮีลใจ</span>
+                  <span>แคปชั่นสั้น</span>
+                </div>
+                <p>วันนี้อาจเหนื่อยจนใจไหว<br>แต่พรุ่งนี้ยังมีเราใหม่ ให้ลองไปอีกครั้ง</p>
+                <div class="quote-actions">
+                  <button type="button" class="copy-quote-button">คัดลอก</button>
+                  <button type="button" class="share-quote-button">แชร์</button>
+                </div>
+              </article>
+
+              <article class="quote-card">
+                <div class="quote-meta">
+                  <span>คูล</span>
+                  <span>โพสต์โซเชียล</span>
+                </div>
+                <p>ไม่ต้องดังให้ใครจำ<br>แค่ทำให้ใจตัวเองยิ้มได้ ก็พอ</p>
+                <div class="quote-actions">
+                  <button type="button" class="copy-quote-button">คัดลอก</button>
+                  <button type="button" class="share-quote-button">แชร์</button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
   <% else %>
     <section class="sign-in">
-      <h1>Kamsampad</h1>
-      <p>Sign in to continue.</p>
+      <p class="brand-kicker">Thai AI writing studio</p>
+      <div class="brand-lockup sign-in-brand">
+        <%= image_tag "kamsampad_english_logo.svg", alt: "Kamsampad", class: "brand-logo" %>
+        <h1>คำสัมผัส</h1>
+      </div>
+      <p>AI สำหรับแคปชั่น คำคม เนื้อเพลง และประโยคสั้นภาษาไทยที่มีสัมผัสลื่นหู</p>
 
       <%= link_to "Sign in with email", new_session_path, class: "primary-link-button" %>
       <%= link_to "Create account", new_registration_path, class: "secondary-link" %>
@@ -34,4 +169,4 @@
       <% end %>
     </section>
   <% end %>
-</main>
+</div>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1600" height="700" viewBox="0 0 1600 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF3A6"/>
+      <stop offset="0.28" stop-color="#FFD95A"/>
+      <stop offset="0.62" stop-color="#F6B81A"/>
+      <stop offset="1" stop-color="#D98A00"/>
+    </linearGradient>
+
+    <linearGradient id="goldScroll" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9E7B5"/>
+      <stop offset="0.35" stop-color="#F0CB73"/>
+      <stop offset="0.7" stop-color="#DFA244"/>
+      <stop offset="1" stop-color="#B8741D"/>
+    </linearGradient>
+
+    <linearGradient id="parchment" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7E8BF"/>
+      <stop offset="1" stop-color="#D9A861"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="8" flood-color="#3A1700" flood-opacity="0.45"/>
+    </filter>
+
+    <filter id="textShadow" x="-20%" y="-20%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="16" stdDeviation="6" flood-color="#2D1200" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- transparent background -->
+
+  <!-- left roller -->
+  <g filter="url(#shadow)">
+    <rect x="80" y="80" width="110" height="500" rx="55" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <ellipse cx="135" cy="105" rx="70" ry="42" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <ellipse cx="135" cy="545" rx="62" ry="38" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <path d="M135 25 L158 62 L112 62 Z" fill="#D89A16" stroke="#5A2A00" stroke-width="8"/>
+    <path d="M135 625 L158 588 L112 588 Z" fill="#D89A16" stroke="#5A2A00" stroke-width="8"/>
+  </g>
+
+  <!-- right roller -->
+  <g filter="url(#shadow)">
+    <rect x="1410" y="80" width="110" height="500" rx="55" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <ellipse cx="1465" cy="105" rx="70" ry="42" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <ellipse cx="1465" cy="545" rx="62" ry="38" fill="url(#goldScroll)" stroke="#5A2A00" stroke-width="8"/>
+    <path d="M1465 25 L1488 62 L1442 62 Z" fill="#D89A16" stroke="#5A2A00" stroke-width="8"/>
+    <path d="M1465 625 L1488 588 L1442 588 Z" fill="#D89A16" stroke="#5A2A00" stroke-width="8"/>
+  </g>
+
+  <!-- parchment -->
+  <g filter="url(#shadow)">
+    <path d="
+      M170 150
+      C330 130, 520 165, 700 175
+      L760 225
+      L830 175
+      C1020 160, 1210 132, 1430 150
+      L1400 530
+      C1210 545, 1020 515, 835 502
+      L785 550
+      L730 500
+      C530 515, 355 545, 190 530
+      Z"
+      fill="url(#parchment)" stroke="#5A2A00" stroke-width="10" />
+
+    <!-- decorative tears/notches -->
+    <path d="M500 145 L520 175 L540 145" stroke="#5A2A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M720 175 L760 225 L800 175" stroke="#5A2A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1280 145 L1300 175 L1320 145" stroke="#5A2A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M620 530 L650 500 L680 530" stroke="#5A2A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1120 530 L1150 500 L1180 530" stroke="#5A2A00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- center ornament -->
+  <g opacity="0.9">
+    <path d="M770 495 C790 485, 810 485, 830 495" stroke="#8B4B0C" stroke-width="6" stroke-linecap="round"/>
+    <path d="M745 500 H855" stroke="#8B4B0C" stroke-width="4" stroke-linecap="round"/>
+    <path d="M800 470
+             C810 485, 825 490, 840 500
+             C825 510, 810 515, 800 530
+             C790 515, 775 510, 760 500
+             C775 490, 790 485, 800 470 Z"
+          fill="#D4A21A" stroke="#7A4300" stroke-width="5"/>
+  </g>
+
+  <!-- main wordmark -->
+  <g filter="url(#textShadow)">
+    <text x="800" y="395"
+          text-anchor="middle"
+          font-size="235"
+          font-weight="800"
+          font-family="Georgia, Garamond, Times New Roman, serif"
+          fill="url(#goldText)"
+          stroke="#3E1800"
+          stroke-width="16"
+          paint-order="stroke fill">
+      Kamsampad
+    </text>
+
+    <!-- inner highlight -->
+    <text x="800" y="385"
+          text-anchor="middle"
+          font-size="235"
+          font-weight="800"
+          font-family="Georgia, Garamond, Times New Roman, serif"
+          fill="none"
+          stroke="#FFF3B4"
+          stroke-width="4"
+          opacity="0.55">
+      Kamsampad
+    </text>
+  </g>
+</svg>
