@@ -1,7 +1,14 @@
+<% password_digest = BCrypt::Password.create("password123") %>
+
 google_user:
   provider: google_oauth2
   uid: google-123
-  email: user@example.com
+  email_address: user@example.com
   name: Existing User
   avatar_url: https://example.com/avatar.png
   last_signed_in_at: <%= 1.day.ago %>
+
+email_user:
+  email_address: email@example.com
+  password_digest: <%= password_digest %>
+  name: Email User

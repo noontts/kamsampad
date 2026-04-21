@@ -1,0 +1,18 @@
+<main class="auth-page">
+  <section class="sign-in">
+    <h1>Reset password</h1>
+
+    <% if alert.present? %>
+      <p class="flash-inline flash-alert"><%= alert %></p>
+    <% end %>
+
+    <%= form_with url: passwords_path, class: "auth-form" do |form| %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Email address", value: params[:email_address] %>
+      <%= form.submit "Email reset instructions", class: "google-button" %>
+    <% end %>
+
+    <div class="auth-links">
+      <%= link_to "Sign in", new_session_path %>
+    </div>
+  </section>
+</main>

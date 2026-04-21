@@ -5,9 +5,25 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     OmniAuth.config.test_mode = true
   end
 
-  teardown do
-    OmniAuth.config.mock_auth[:google_oauth2] = nil
-    OmniAuth.config.test_mode = false
+  test "new renders email sign in" do
+    get new_session_path
+
+    assert_response :success
+    assert_select "input[name=email_address]"
+  end
+
+  test "email sign in with valid credentials" do
+    post session_path, params: { email_address: users(:email_user).email_address, password: "password123" }
+
+    assert_redirected_to root_path
+    assert cookies[:session_id]
+  end
+
+  test "email sign in with invalid credentials" do
+    post session_path, params: { email_address: users(:email_user).email_address, password: "wrong" }
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
   end
 
   test "successful Google auth creates a user and signs in" do
@@ -45,11 +61,29 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
 
     user.reload
-    assert_equal "updated@example.com", user.email
+    assert_equal "updated@example.com", user.email_address
     assert_equal "Updated User", user.name
     assert_equal "https://example.com/updated.png", user.avatar_url
     assert_operator user.last_signed_in_at, :>, old_sign_in_at
     assert_select "h1", /Welcome, Updated User/
+  end
+
+  test "Google auth links existing email account" do
+    user = users(:email_user)
+    OmniAuth.config.mock_auth[:google_oauth2] = google_auth(uid: "linked-123", email: user.email_address, name: "Linked User")
+
+    with_google_auth_enabled do
+      assert_no_difference "User.count" do
+        post "/auth/google_oauth2"
+        follow_redirect!
+        follow_redirect!
+      end
+    end
+
+    user.reload
+    assert_equal User::GOOGLE_PROVIDER, user.provider
+    assert_equal "linked-123", user.uid
+    assert_select "h1", /Welcome, Linked User/
   end
 
   test "unverified Google email is rejected" do
@@ -87,33 +121,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".flash-alert", "Google sign-in is disabled."
   end
 
-  test "logout clears the session" do
-    sign_in_as users(:google_user)
+  test "logout clears the database session" do
+    sign_in_as users(:email_user)
 
-    delete logout_path
-    follow_redirect!
+    delete session_path
 
-    assert_response :success
-    assert_select "h1", "Kamsampad"
-    assert_select "button", text: "Continue with Google", count: 0
-  end
-
-  private
-
-  def google_auth(uid: "google-999", email: "person@example.com", name: "Person", image: "https://example.com/person.png", email_verified: true)
-    OmniAuth::AuthHash.new(
-      provider: "google_oauth2",
-      uid: uid,
-      info: {
-        email: email,
-        name: name,
-        image: image
-      },
-      extra: {
-        id_info: {
-          email_verified: email_verified
-        }
-      }
-    )
+    assert_redirected_to new_session_path
+    assert_empty cookies[:session_id]
   end
 end

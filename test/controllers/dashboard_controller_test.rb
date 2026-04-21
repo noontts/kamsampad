@@ -5,6 +5,8 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
+    assert_select "a", "Sign in with email"
+    assert_select "a", "Create account"
     assert_select "button", text: "Continue with Google", count: 0
   end
 
@@ -18,16 +20,16 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "signed in user sees dashboard" do
-    sign_in_as users(:google_user)
+    sign_in_as users(:email_user)
 
     get root_path
 
     assert_response :success
-    assert_select "h1", /Welcome, Existing User/
+    assert_select "h1", /Welcome, Email User/
     assert_select "button", "Sign out"
   end
 
-  test "protected dashboard helper exists" do
-    assert DashboardController.new.private_methods.include?(:authenticate_user!)
+  test "dashboard allows signed out access" do
+    assert DashboardController._process_action_callbacks.none? { |callback| callback.filter == :require_authentication }
   end
 end

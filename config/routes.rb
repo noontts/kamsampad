@@ -1,7 +1,11 @@
 Rails.application.routes.draw do
   root "dashboard#show"
 
-  get "/auth/:provider/callback", to: "sessions#create"
+  resource :registration, only: %i[new create]
+  resources :passwords, param: :token, only: %i[new create edit update]
+  resource :session, only: %i[new create destroy]
+
+  get "/auth/google_oauth2/callback", to: "sessions#google_callback"
   get "/auth/failure", to: "sessions#failure"
   delete "/logout", to: "sessions#destroy"
 

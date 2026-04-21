@@ -15,16 +15,19 @@
       <% end %>
 
       <div>
-        <h1>Welcome, <%= current_user.name.presence || current_user.email %></h1>
-        <p><%= current_user.email %></p>
+        <h1>Welcome, <%= current_user.name.presence || current_user.email_address %></h1>
+        <p><%= current_user.email_address %></p>
       </div>
 
-      <%= button_to "Sign out", logout_path, method: :delete, class: "secondary-button" %>
+      <%= button_to "Sign out", session_path, method: :delete, class: "secondary-button" %>
     </section>
   <% else %>
     <section class="sign-in">
       <h1>Kamsampad</h1>
       <p>Sign in to continue.</p>
+
+      <%= link_to "Sign in with email", new_session_path, class: "primary-link-button" %>
+      <%= link_to "Create account", new_registration_path, class: "secondary-link" %>
 
       <% if google_auth_enabled? %>
         <%= button_to "Continue with Google", "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "google-button" %>
