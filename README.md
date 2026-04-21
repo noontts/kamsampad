@@ -27,6 +27,18 @@ Install dependencies:
 bundle install
 ```
 
+Configure live LLM generation when needed:
+
+```sh
+export OPENAI_API_KEY=...
+export KAMSAMPAD_LLM_MODEL=gpt-5-nano
+export KAMSAMPAD_LLM_ENABLED=true
+```
+
+Kamsampad uses RubyLLM for provider-agnostic generation. Without
+`KAMSAMPAD_LLM_ENABLED=true`, the generator uses local sample drafts so the
+interface remains usable in development and test without network calls.
+
 Create and migrate databases:
 
 ```sh

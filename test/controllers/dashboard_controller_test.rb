@@ -29,7 +29,9 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select ".sidebar-nav a[aria-current=page]", "สร้างคำสัมผัส"
     assert_select ".sidebar-nav a", "ประวัติ"
     assert_select ".account-cluster strong", "Email User"
-    assert_select "textarea[name=topic]"
+    assert_select "textarea[name='generation[topic]']"
+    assert_select "h2", "เก็บข้อมูลแบรนด์ เรื่องเล่า หรือคำที่อยากให้ AI จำ"
+    assert_select ".knowledge-card strong", "น้ำเสียงแบรนด์"
     assert_select "button", "ออกจากระบบ"
   end
 

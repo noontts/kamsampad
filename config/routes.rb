@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   root "dashboard#show"
 
+  resources :generations, only: :create
+  resources :knowledge_documents, only: %i[create destroy]
+
   resource :registration, only: %i[new create]
   resources :passwords, param: :token, only: %i[new create edit update]
   resource :session, only: %i[new create destroy]

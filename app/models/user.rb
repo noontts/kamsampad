@@ -3,6 +3,7 @@ class User < ApplicationRecord
 
   has_secure_password validations: false
   has_many :sessions, dependent: :destroy
+  has_many :knowledge_documents, dependent: :destroy
 
   normalizes :email_address, with: ->(email) { email.strip.downcase }
 

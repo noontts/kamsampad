@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_21_001000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_21_002000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "knowledge_documents", force: :cascade do |t|
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["user_id", "updated_at"], name: "index_knowledge_documents_on_user_id_and_updated_at"
+    t.index ["user_id"], name: "index_knowledge_documents_on_user_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -37,5 +47,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_21_001000) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true, where: "((provider IS NOT NULL) AND (uid IS NOT NULL))"
   end
 
+  add_foreign_key "knowledge_documents", "users"
   add_foreign_key "sessions", "users"
 end

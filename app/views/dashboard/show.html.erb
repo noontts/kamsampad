@@ -56,8 +56,10 @@
           </div>
         </header>
 
+        <% generation_request = @generation_request || {} %>
+
         <section class="generator-layout" aria-label="Kamsampad quote generator">
-          <form class="generator-panel" action="#" method="post">
+          <%= form_with scope: :generation, url: generations_path, method: :post, local: true, class: "generator-panel", id: "kamsampad-generator-form" do |form| %>
             <div>
               <p class="section-kicker">เริ่มจากอารมณ์หรือหัวข้อ</p>
               <h2>อยากเขียนถึงอะไรวันนี้?</h2>
@@ -65,29 +67,51 @@
 
             <label class="field-group" for="topic">
               <span>หัวข้อ</span>
-              <textarea id="topic" name="topic" rows="6" placeholder="เช่น อกหักวันจันทร์ เหนื่อยจากงาน อยากรักตัวเองให้มากขึ้น"></textarea>
+              <%= form.text_area :topic,
+                id: "topic",
+                rows: 6,
+                required: true,
+                value: generation_request[:topic],
+                placeholder: "เช่น อกหักวันจันทร์ เหนื่อยจากงาน อยากรักตัวเองให้มากขึ้น" %>
             </label>
 
             <fieldset class="tone-field">
               <legend>โทนภาษา</legend>
               <div class="tone-options">
-                <label><input type="radio" name="tone" value="sad" checked> <span>เศร้า</span></label>
-                <label><input type="radio" name="tone" value="funny"> <span>ตลก</span></label>
-                <label><input type="radio" name="tone" value="healing"> <span>ฮีลใจ</span></label>
-                <label><input type="radio" name="tone" value="cool"> <span>คูล</span></label>
-                <label><input type="radio" name="tone" value="motivational"> <span>ให้กำลังใจ</span></label>
-                <label><input type="radio" name="tone" value="sarcastic"> <span>ประชด</span></label>
+                <% Kamsampad::DraftGenerator::TONES.each do |value, label| %>
+                  <label>
+                    <%= form.radio_button :tone, value, checked: (generation_request[:tone].presence || "sad") == value %>
+                    <span><%= label %></span>
+                  </label>
+                <% end %>
               </div>
             </fieldset>
 
-            <label class="field-group compact-field" for="result_count">
-              <span>จำนวนผลลัพธ์</span>
-              <select id="result_count" name="result_count">
-                <option value="3">3 ตัวเลือก</option>
-                <option value="4" selected>4 ตัวเลือก</option>
-                <option value="5">5 ตัวเลือก</option>
-              </select>
-            </label>
+            <div class="generator-grid">
+              <label class="field-group compact-field" for="writing_type">
+                <span>รูปแบบงานเขียน</span>
+                <%= form.select :writing_type,
+                  Kamsampad::DraftGenerator::WRITING_TYPES.map { |value, label| [label, value] },
+                  { selected: generation_request[:writing_type].presence || "caption" },
+                  id: "writing_type" %>
+              </label>
+
+              <label class="field-group compact-field" for="rhyme_style">
+                <span>แนวสัมผัส</span>
+                <%= form.select :rhyme_style,
+                  Kamsampad::DraftGenerator::RHYME_STYLES.map { |value, label| [label, value] },
+                  { selected: generation_request[:rhyme_style].presence || "end_rhyme" },
+                  id: "rhyme_style" %>
+              </label>
+
+              <label class="field-group compact-field" for="result_count">
+                <span>จำนวนผลลัพธ์</span>
+                <%= form.select :result_count,
+                  [["3 ตัวเลือก", "3"], ["4 ตัวเลือก", "4"], ["5 ตัวเลือก", "5"]],
+                  { selected: generation_request[:result_count].presence || "4" },
+                  id: "result_count" %>
+              </label>
+            </div>
 
             <div class="example-topics" aria-label="Example topics">
               <span>ลองหัวข้อ:</span>
@@ -99,8 +123,25 @@
               <button type="button">แรงบันดาลใจ</button>
             </div>
 
+            <% if @knowledge_documents.present? %>
+              <fieldset class="knowledge-picker">
+                <legend>ใช้ความรู้จากคลัง</legend>
+                <p>ไม่เลือกก็ได้ ระบบจะดึงรายการที่เข้ากับหัวข้อให้อัตโนมัติ</p>
+                <div class="knowledge-picker-list">
+                  <% @knowledge_documents.limit(5).each do |document| %>
+                    <label>
+                      <%= check_box_tag "generation[knowledge_document_ids][]",
+                        document.id,
+                        Array(generation_request[:knowledge_document_ids]).map(&:to_s).include?(document.id.to_s) %>
+                      <span><%= document.title %></span>
+                    </label>
+                  <% end %>
+                </div>
+              </fieldset>
+            <% end %>
+
             <button type="submit" class="generate-button">สร้างคำสัมผัส</button>
-          </form>
+          <% end %>
 
           <section class="results-panel" aria-label="Generated quote options">
             <div class="results-header">
@@ -108,47 +149,89 @@
                 <p class="section-kicker">ตัวอย่างผลลัพธ์</p>
                 <h2>เลือกประโยคที่ใช่ แล้วแชร์ต่อได้ทันที</h2>
               </div>
-              <button type="button" class="regenerate-button">สร้างใหม่</button>
+              <button type="submit" class="regenerate-button" form="kamsampad-generator-form">สร้างใหม่</button>
             </div>
 
-            <div class="result-list">
-              <article class="quote-card">
-                <div class="quote-meta">
-                  <span>เศร้า</span>
-                  <span>สัมผัสท้าย</span>
-                </div>
-                <p>รักที่เคยหวาน กลายเป็นวานที่ต้องลา<br>ใจยังถามหา ทั้งที่น้ำตาบอกให้พอ</p>
-                <div class="quote-actions">
-                  <button type="button" class="copy-quote-button">คัดลอก</button>
-                  <button type="button" class="share-quote-button">แชร์</button>
-                </div>
-              </article>
+            <% if @draft_results.present? %>
+              <div class="result-list" data-controller="quote-actions">
+                <% @draft_results.each do |result| %>
+                  <article class="quote-card">
+                    <div class="quote-meta">
+                      <span><%= result[:tone] %></span>
+                      <span><%= result[:writing_type] %></span>
+                      <span><%= result[:rhyme_style] %></span>
+                    </div>
+                    <p><%= simple_format(result[:text], {}, wrapper_tag: "span") %></p>
+                    <div class="quote-actions">
+                      <button type="button" class="copy-quote-button" data-action="quote-actions#copy" data-quote="<%= result[:text] %>">คัดลอก</button>
+                      <button type="button" class="share-quote-button" data-action="quote-actions#share" data-quote="<%= result[:text] %>">แชร์</button>
+                    </div>
+                  </article>
+                <% end %>
+              </div>
+            <% else %>
+              <div class="empty-results">
+                <p>ใส่หัวข้อ เลือกโทน แล้วกดสร้าง ระบบจะแสดงหลายตัวเลือกให้คัดลอกหรือแชร์ได้ทันที</p>
+              </div>
+            <% end %>
 
-              <article class="quote-card">
-                <div class="quote-meta">
-                  <span>ฮีลใจ</span>
-                  <span>แคปชั่นสั้น</span>
+            <% if @retrieved_knowledge_documents.present? %>
+              <div class="retrieved-context">
+                <p class="section-kicker">ความรู้ที่ใช้รอบนี้</p>
+                <div class="retrieved-context-list">
+                  <% @retrieved_knowledge_documents.each do |document| %>
+                    <article>
+                      <strong><%= document.title %></strong>
+                      <p><%= document.content.truncate(180) %></p>
+                    </article>
+                  <% end %>
                 </div>
-                <p>วันนี้อาจเหนื่อยจนใจไหว<br>แต่พรุ่งนี้ยังมีเราใหม่ ให้ลองไปอีกครั้ง</p>
-                <div class="quote-actions">
-                  <button type="button" class="copy-quote-button">คัดลอก</button>
-                  <button type="button" class="share-quote-button">แชร์</button>
-                </div>
-              </article>
-
-              <article class="quote-card">
-                <div class="quote-meta">
-                  <span>คูล</span>
-                  <span>โพสต์โซเชียล</span>
-                </div>
-                <p>ไม่ต้องดังให้ใครจำ<br>แค่ทำให้ใจตัวเองยิ้มได้ ก็พอ</p>
-                <div class="quote-actions">
-                  <button type="button" class="copy-quote-button">คัดลอก</button>
-                  <button type="button" class="share-quote-button">แชร์</button>
-                </div>
-              </article>
-            </div>
+              </div>
+            <% end %>
           </section>
+        </section>
+
+        <section class="knowledge-panel" aria-label="Knowledge library">
+          <div class="knowledge-panel-header">
+            <div>
+              <p class="section-kicker">คลังความรู้สำหรับ RAG</p>
+              <h2>เก็บข้อมูลแบรนด์ เรื่องเล่า หรือคำที่อยากให้ AI จำ</h2>
+            </div>
+          </div>
+
+          <div class="knowledge-layout">
+            <%= form_with model: KnowledgeDocument.new, local: true, class: "knowledge-form" do |form| %>
+              <label class="field-group" for="knowledge_document_title">
+                <span>ชื่อข้อมูล</span>
+                <%= form.text_field :title, required: true, maxlength: 120, placeholder: "เช่น น้ำเสียงแบรนด์, เรื่องของร้าน, คำต้องห้าม" %>
+              </label>
+
+              <label class="field-group" for="knowledge_document_content">
+                <span>เนื้อหา</span>
+                <%= form.text_area :content, required: true, rows: 5, maxlength: 4000, placeholder: "ใส่ข้อมูลที่อยากให้ระบบดึงไปใช้ เช่น บุคลิกแบรนด์ คำศัพท์เฉพาะ กลุ่มเป้าหมาย หรือบริบทของแคมเปญ" %>
+              </label>
+
+              <button type="submit" class="generate-button">เพิ่มเข้าคลัง</button>
+            <% end %>
+
+            <div class="knowledge-list">
+              <% if @knowledge_documents.present? %>
+                <% @knowledge_documents.each do |document| %>
+                  <article class="knowledge-card">
+                    <div>
+                      <strong><%= document.title %></strong>
+                      <p><%= document.content.truncate(220) %></p>
+                    </div>
+                    <%= button_to "ลบ", knowledge_document_path(document), method: :delete, class: "quiet-button" %>
+                  </article>
+                <% end %>
+              <% else %>
+                <div class="empty-results">
+                  <p>ยังไม่มีข้อมูลในคลัง เพิ่มข้อมูลสั้น ๆ เพื่อให้ระบบดึงไปใช้กับงานเขียนรอบถัดไป</p>
+                </div>
+              <% end %>
+            </div>
+          </div>
         </section>
       </section>
     </main>
