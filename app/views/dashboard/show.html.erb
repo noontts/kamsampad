@@ -3,8 +3,9 @@
     <p class="flash flash-notice"><%= notice %></p>
   <% end %>
 
-  <% if alert.present? %>
-    <p class="flash flash-alert"><%= alert %></p>
+  <% current_alert = alert.presence || (GoogleAuthGate::DISABLED_ALERT if params[:google_auth_disabled].present?) %>
+  <% if current_alert.present? %>
+    <p class="flash flash-alert"><%= current_alert %></p>
   <% end %>
 
   <% if signed_in? %>
@@ -25,7 +26,9 @@
       <h1>Kamsampad</h1>
       <p>Sign in to continue.</p>
 
-      <%= button_to "Continue with Google", "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "google-button" %>
+      <% if google_auth_enabled? %>
+        <%= button_to "Continue with Google", "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "google-button" %>
+      <% end %>
     </section>
   <% end %>
 </main>

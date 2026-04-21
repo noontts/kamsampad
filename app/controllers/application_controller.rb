@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
-  helper_method :current_user, :signed_in?
+  helper_method :current_user, :google_auth_enabled?, :signed_in?
 
   private
 
@@ -15,6 +15,10 @@ class ApplicationController < ActionController::Base
 
   def signed_in?
     current_user.present?
+  end
+
+  def google_auth_enabled?
+    ENV["GOOGLE_AUTH_ENABLED"] == "true"
   end
 
   def authenticate_user!

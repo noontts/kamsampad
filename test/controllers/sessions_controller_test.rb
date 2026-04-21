@@ -13,10 +13,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "successful Google auth creates a user and signs in" do
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth(uid: "new-123", email: "new@example.com", name: "New User")
 
-    assert_difference "User.count", 1 do
-      post "/auth/google_oauth2"
-      follow_redirect!
-      follow_redirect!
+    with_google_auth_enabled do
+      assert_difference "User.count", 1 do
+        post "/auth/google_oauth2"
+        follow_redirect!
+        follow_redirect!
+      end
     end
 
     assert_response :success
@@ -34,10 +36,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       image: "https://example.com/updated.png"
     )
 
-    assert_no_difference "User.count" do
-      post "/auth/google_oauth2"
-      follow_redirect!
-      follow_redirect!
+    with_google_auth_enabled do
+      assert_no_difference "User.count" do
+        post "/auth/google_oauth2"
+        follow_redirect!
+        follow_redirect!
+      end
     end
 
     user.reload
@@ -51,12 +55,36 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "unverified Google email is rejected" do
     OmniAuth.config.mock_auth[:google_oauth2] = google_auth(email_verified: false)
 
-    assert_no_difference "User.count" do
-      post "/auth/google_oauth2"
-      follow_redirect!
+    with_google_auth_enabled do
+      assert_no_difference "User.count" do
+        post "/auth/google_oauth2"
+        follow_redirect!
+      end
     end
 
     assert_redirected_to root_path
+  end
+
+  test "Google auth is disabled by default" do
+    OmniAuth.config.mock_auth[:google_oauth2] = google_auth(uid: "disabled-123", email: "disabled@example.com")
+
+    assert_no_difference "User.count" do
+      post "/auth/google_oauth2"
+    end
+
+    assert_redirected_to "#{root_path}?google_auth_disabled=1"
+    follow_redirect!
+    assert_select ".flash-alert", "Google sign-in is disabled."
+  end
+
+  test "disabled Google callback redirects without creating a user" do
+    assert_no_difference "User.count" do
+      get "/auth/google_oauth2/callback"
+    end
+
+    assert_redirected_to "#{root_path}?google_auth_disabled=1"
+    follow_redirect!
+    assert_select ".flash-alert", "Google sign-in is disabled."
   end
 
   test "logout clears the session" do
@@ -66,7 +94,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_response :success
-    assert_select "button", "Continue with Google"
+    assert_select "h1", "Kamsampad"
+    assert_select "button", text: "Continue with Google", count: 0
   end
 
   private

@@ -1,4 +1,6 @@
 class SessionsController < ApplicationController
+  before_action :ensure_google_auth_enabled!, only: %i[create failure]
+
   def create
     user = User.from_google_auth!(request.env.fetch("omniauth.auth"))
     reset_session
@@ -15,5 +17,13 @@ class SessionsController < ApplicationController
   def destroy
     reset_session
     redirect_to root_path, notice: "Signed out."
+  end
+
+  private
+
+  def ensure_google_auth_enabled!
+    return if google_auth_enabled?
+
+    redirect_to root_path, alert: "Google sign-in is disabled."
   end
 end

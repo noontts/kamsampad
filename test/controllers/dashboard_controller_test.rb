@@ -1,8 +1,17 @@
 require "test_helper"
 
 class DashboardControllerTest < ActionDispatch::IntegrationTest
-  test "signed out user sees Google sign-in" do
+  test "signed out user does not see Google sign-in by default" do
     get root_path
+
+    assert_response :success
+    assert_select "button", text: "Continue with Google", count: 0
+  end
+
+  test "signed out user sees Google sign-in when enabled" do
+    with_google_auth_enabled do
+      get root_path
+    end
 
     assert_response :success
     assert_select "button", "Continue with Google"
