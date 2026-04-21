@@ -13,3 +13,36 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module AuthenticationTestHelper
+  def sign_in_as(user)
+    OmniAuth.config.test_mode = true
+    OmniAuth.config.mock_auth[:google_oauth2] = OmniAuth::AuthHash.new(
+      provider: user.provider,
+      uid: user.uid,
+      info: {
+        email: user.email,
+        name: user.name,
+        image: user.avatar_url
+      },
+      extra: {
+        id_info: {
+          email_verified: true
+        }
+      }
+    )
+
+    post "/auth/google_oauth2"
+    follow_redirect!
+    follow_redirect!
+  end
+end
+
+class ActionDispatch::IntegrationTest
+  include AuthenticationTestHelper
+
+  teardown do
+    OmniAuth.config.mock_auth[:google_oauth2] = nil
+    OmniAuth.config.test_mode = false
+  end
+end
